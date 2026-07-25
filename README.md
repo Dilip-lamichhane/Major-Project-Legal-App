@@ -1,50 +1,82 @@
-# Welcome to your Expo app 👋
+# Nepal Legal Adviser
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native app that provides legal information and advice for common legal issues in Nepal. The app uses AI to respond to questions in various legal categories, helping users understand Nepalese laws in an accessible way.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Categorized Legal Topics**: Browse through different legal categories like Vehicle Laws, Land Laws, Women's Rights, and more.
+- **Interactive AI Chat**: Ask questions about specific legal topics and get relevant responses with law references.
+- **Category Locking**: Ensures responses stay relevant to the selected category.
+- **Animated UI**: Smooth, responsive interface with beautiful animations.
+- **Emergency Clear**: Quick "panic button" to clear chat history for privacy.
 
-   ```bash
+## Technology Stack
+
+- **React Native** with **Expo**
+- **TypeScript** for type safety
+- **NativeWind** (TailwindCSS for React Native)
+- **Anime.js** for animations
+- **Lottie** for loading animations
+- **React Navigation** for app navigation
+- **React Native Paper** for UI components
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (v16 or later)
+- npm or yarn
+- Expo CLI
+
+### Installation
+
+1. Clone the repository:
+   ```
+   git clone <repository-url>
+   ```
+
+2. Install dependencies:
+   ```
+   cd Legal-App
    npm install
    ```
 
-2. Start the app
-
-   ```bash
-    npx expo start
+3. Start the development server:
+   ```
+   npm start
    ```
 
-In the output, you'll find options to open the app in a
+4. Use the Expo Go app on your device to scan the QR code, or run on an emulator.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Project Structure
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+Legal-App/
+├── app/                      # Main application screens
+│   ├── _layout.jsx           # Root layout with navigation setup
+│   ├── index.jsx             # Home screen with categories
+│   └── chat/[id].tsx         # Chat screen for each category
+├── components/               # Reusable UI components
+│   ├── categories/           # Category-related components
+│   ├── chat/                 # Chat interface components
+│   └── ui/                   # General UI components
+├── utils/                    # Utility functions and data
+│   ├── animations.js         # Animation utilities
+│   ├── categoryData.js       # Legal category data
+│   └── theme.js              # Theme configuration
+└── assets/                   # Static assets
+    └── lottie/               # Lottie animation files
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Legal Disclaimer
 
-## Learn more
+This app provides general legal information for educational purposes only. It is not a substitute for professional legal advice. Always consult with a qualified legal professional for specific legal issues.
 
-To learn more about developing your project with Expo, look at the following resources:
+## License
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+This project is licensed under the MIT License.
 
-## Join the community
+## Acknowledgments
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Designed and developed for educational purposes
+- Legal information is simulated for demonstration purposes

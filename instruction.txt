@@ -1,0 +1,92 @@
+🎨 Frontend Design & Animation Prompt
+Objective:
+Create a highly engaging, professional React Native app for AI-powered legal consultation in Nepal, featuring smooth animations (using Anime.js/Lottie), category-based navigation, and a trustworthy yet modern aesthetic.
+
+🌟 Key Visual & Interaction Requirements
+Theme & Color Palette
+
+Primary Colors: Deep blue (#1E3A8A, trust) + gold (#D4AF37, prestige) + white (clean).
+
+Dark Mode: Optional (use react-native-paper for theming).
+
+Home Screen (Category Selection)
+
+Animated Cards:
+
+6-7 category cards (e.g., Vehicle, Land, Women, Theft, Cybercrime).
+
+Each card has:
+
+Icon (e.g., car for Vehicle, scales for Land).
+
+Title (e.g., "Traffic Laws").
+
+Subtle gradient background.
+
+Animation:
+
+On Load: Cards fade in sequentially (Anime.js stagger).
+
+On Tap: Card scales down (0.95x) + ripple effect.
+
+Chat Interface
+
+Message Bubbles:
+
+User: Right-aligned, blue bubble.
+
+AI: Left-aligned, gold/white bubble with law section highlights (e.g., "Section 178A" in bold).
+
+Animations:
+
+Messages slide up with opacity fade.
+
+Loading Indicator: Anime.js-powered pulsating dots.
+
+Category Locking UI
+
+Sticky Header: Shows selected category (e.g., "Vehicle > Traffic Laws") with a lock icon.
+
+Visual Feedback: If user tries to ask off-topic questions, show a subtle shake animation + tooltip: "Please stay within Vehicle laws."
+
+Professional Touches
+
+Lottie Animations:
+
+Loading screen: Scales of justice animation.
+
+Success: Checkmark after submitting a query.
+
+Micro-interactions:
+
+Button hover effects (e.g., glow shadow).
+
+Smooth screen transitions (react-navigation + Anime.js).
+
+Trust & Security Elements
+
+Shield Icon: Floating near sensitive inputs (e.g., "Your data is encrypted").
+
+Panic Button: Quick-access button to clear chat history (red, pulsating if held).
+
+📋 Technical Implementation Notes
+Anime.js Integration:
+
+javascript
+import anime from 'animejs/lib/anime.es.js';
+// Example: Card stagger animation
+anime({
+  targets: '.card',
+  opacity: [0, 1],
+  translateY: [20, 0],
+  delay: anime.stagger(100),
+});
+Lottie for Complex Animations:
+
+javascript
+<Lottie source={require('./justice.json')} autoPlay loop />
+UI Libraries:
+
+react-native-paper (Material Design components).
+
+react-native-reanimated (performance).

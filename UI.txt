@@ -1,0 +1,539 @@
+================================================================================
+  NEPAL LEGAL ADVISER — CHAT INTERFACE UI SPECIFICATION
+  Target: Flutter / Dart Implementation
+  Source: React Native (Expo) codebase
+================================================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. COLOR PALETTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Primary Blue        : #1E3A8A   (deep blue — main brand color, buttons, icons)
+  Primary Blue Light  : #2563EB   (gradient end for bubbles/avatars)
+  Secondary Gold      : #D4AF37   (accents only)
+  White               : #FFFFFF
+  Black               : #000000
+  Dark                : #0F172A   (dark mode background)
+  Gray (surface)      : #F5F5F5
+  Error Red           : #FF3B30
+
+  — Surface / Background colors used in chat —
+  Page background     : #F8FAFC
+  Card / AI bubble bg : #FFFFFF
+  Input bg (idle)     : #F1F5F9
+  Input bg (focused)  : #F8FAFC
+  Subheader bg        : #F8FAFC
+  Divider             : #E2E8F0
+  Input border idle   : #E2E8F0
+  Input border focused: #1E3A8A   (primary)
+
+  — Text colors —
+  Header title        : #1E293B
+  Body / AI message   : #334155
+  Muted / subtitle    : #64748B
+  Placeholder text    : #94A3B8
+  Input text          : #334155
+
+  — Status / Misc —
+  Online green dot    : #10B981
+  Online text         : #10B981
+  Lock icon (locked)  : #1E3A8A   (primary)
+  Lock icon (unlocked): #94A3B8
+  Disabled send button: #94A3B8
+  Reference chip bg   : rgba(30, 58, 138, 0.08)
+  Reference chip border: rgba(30, 58, 138, 0.15)
+
+  — Gradients —
+  Primary gradient    : #1E3A8A → #2563EB  (direction: top-left to bottom-right)
+  Secondary gradient  : #D4AF37 → #F7E9B0
+
+  — Shadows —
+  Small shadow:
+    color: #000000, offset: (0, 2), opacity: 0.25, radius: 3.84, elevation: 2
+  Medium shadow:
+    color: #000000, offset: (0, 4), opacity: 0.30, radius: 4.65, elevation: 4
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. TYPOGRAPHY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Font family  : System default (use Inter in Flutter for exact match)
+  
+  Header title       : 18sp, bold (#1E293B)
+  Disclaimer text    : 13sp, regular (#64748B)
+  Status text        : 13sp, medium weight (#10B981)
+  Message text       : 15sp, lineHeight 22, regular
+  User message text  : 15sp, lineHeight 22, medium weight (#FFFFFF)
+  AI message text    : 15sp, lineHeight 22, regular (#334155)
+  Timestamp          : 12sp, regular
+    - AI message ts  : rgba(100, 116, 139, 0.8)
+    - User message ts: rgba(255, 255, 255, 0.8)
+  Law reference text : 13sp, medium weight (#1E3A8A)
+  Suggestion chip    : 14sp, medium weight (#1E3A8A)
+  Input text         : 16sp, regular (#334155)
+  Empty state title  : 22sp, bold (#1E3A8A)
+  Empty state body   : 16sp, regular (#64748B)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. SCREEN LAYOUT OVERVIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  The chat screen is a full-screen SafeArea column layout:
+
+  ┌─────────────────────────────────────┐
+  │           STATUS BAR (dark)         │
+  ├─────────────────────────────────────┤
+  │              CHAT HEADER            │  ← fixed top, white bg + small shadow
+  ├─────────────────────────────────────┤
+  │                                     │
+  │         MESSAGE LIST (scrollable)   │  ← flex:1, background #F8FAFC
+  │                                     │
+  ├─────────────────────────────────────┤
+  │        LOADING INDICATOR            │  ← absolute, bottom-left (when active)
+  ├─────────────────────────────────────┤
+  │        CHAT INPUT AREA              │  ← fixed bottom, white bg
+  │    [suggestions row]                │
+  │    [icon | text field | send btn]   │
+  └─────────────────────────────────────┘
+       ↑ FLOATING SAVE BUTTON           ← absolute, bottom:80, right:16
+         (appears when messages > 1)
+
+  Screen background: #F8FAFC
+  Keyboard behavior: padding on iOS (keyboardVerticalOffset: 90), none on Android
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. CHAT HEADER COMPONENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Container:
+    background  : #FFFFFF
+    shadow      : small shadow (see section 1)
+    no border radius
+
+  ── ROW 1 (main header row) ──────────────────────────────────────────────────
+  Layout        : horizontal row, vertically centered
+  Padding       : horizontal 16px, vertical 12px
+
+  [BACK BUTTON]
+    type        : icon button (no background)
+    icon        : arrow-left (MaterialCommunityIcons)
+    icon size   : 24px
+    icon color  : #1E293B
+    margin-right: 12px
+    tap action  : navigate back
+
+  [TITLE CONTAINER]
+    layout      : horizontal row, flex:1, vertically centered
+
+    [CATEGORY ICON CIRCLE]
+      shape       : circle
+      size        : 36×36px
+      border-radius: 18px
+      background  : #1E3A8A (primary)
+      margin-right: 12px
+      content     : MaterialCommunityIcon, size 20, color #FFFFFF
+      icons per category:
+        property   → "home-city"
+        family     → "account-group"
+        criminal   → "gavel"
+        employment → "briefcase"
+        business   → "store"
+        civil      → "scale-balance"
+        default    → "folder"
+
+    [CATEGORY TITLE TEXT]
+      text        : "{Category} Law"  (e.g. "Property Law")
+      font        : 18sp, bold
+      color       : #1E293B
+
+  [LOCK BUTTON]
+    shape         : circle
+    size          : 36×36px
+    border-radius : 18px
+    background    : #F1F5F9
+    content       : MaterialCommunityIcon
+      locked state  → icon "lock",      color #1E3A8A
+      unlocked state→ icon "lock-open", color #94A3B8
+    tap action    : toggle lock state
+
+  ── DIVIDER ──────────────────────────────────────────────────────────────────
+    height      : 1px
+    color       : #E2E8F0
+    full width
+
+  ── ROW 2 (subheader row) ────────────────────────────────────────────────────
+  Layout        : horizontal row, space-between, vertically centered
+  Padding       : horizontal 16px, vertical 8px
+  Background    : #F8FAFC
+
+  [LEFT — DISCLAIMER TEXT]
+    text        : "AI-powered legal information assistant"
+    font        : 13sp, regular
+    color       : #64748B
+
+  [RIGHT — ONLINE STATUS]
+    layout      : horizontal row, vertically centered
+
+    [GREEN DOT]
+      shape       : circle
+      size        : 8×8px
+      border-radius: 4px
+      background  : #10B981
+      margin-right: 6px
+
+    [STATUS TEXT]
+      text        : "Online"
+      font        : 13sp, medium weight
+      color       : #10B981
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. MESSAGE LIST AREA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Container:
+    flex        : 1
+    background  : #F8FAFC
+    padding     : 16px all sides
+    paddingBottom: 80px  (space for floating save button)
+
+  Scroll behavior: vertically scrollable, auto-scrolls to bottom on new message
+  No vertical scroll indicator shown
+
+  ── EMPTY STATE (when no messages) ───────────────────────────────────────────
+  Layout        : centered column (both axes), padding 24px
+
+    [IMAGE]
+      size        : 100×100px
+      opacity     : 0.8
+      resizeMode  : contain
+      source      : category icon image (app icon as fallback)
+      marginBottom: 24px
+
+    [TITLE]
+      text        : "Ask about {Category} Law"
+      font        : 22sp, bold
+      color       : #1E3A8A
+      marginBottom: 12px
+
+    [SUBTITLE]
+      text        : "Get AI-powered information about Nepali {category} laws and regulations"
+      font        : 16sp, regular
+      color       : #64748B
+      textAlign   : center
+      maxWidth    : 80% of container
+
+  ── FADE-IN ANIMATION ────────────────────────────────────────────────────────
+    On screen load: entire message area fades in (opacity 0→1, duration 500ms)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. CHAT MESSAGE BUBBLE COMPONENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Each message row is a horizontal row with avatar + bubble.
+  marginBottom: 20px between messages
+  alignItems  : flex-start (top-align avatar with bubble)
+
+  ── USER MESSAGE (right-aligned) ─────────────────────────────────────────────
+  Row justification: flex-end  (row pushes to right)
+
+    [BUBBLE] — rendered first in DOM, appears to the left of avatar
+      type          : LinearGradient container
+      gradient      : #1E3A8A → #2563EB (left to right)
+      maxWidth      : 75% of screen width
+      padding       : 14px all sides
+      borderRadius  : 18px
+      borderBottomRightRadius: 4px  (sharp corner near avatar)
+      shadow        : small shadow
+
+      [MESSAGE TEXT]
+        font        : 15sp, medium weight
+        color       : #FFFFFF
+        lineHeight  : 22
+
+      [TIMESTAMP]  (below message text)
+        font        : 12sp
+        color       : rgba(255, 255, 255, 0.8)
+        marginTop   : 6px
+        align       : right (self: flex-end)
+
+    [USER AVATAR] — appears to the right of bubble
+      shape         : circle
+      size          : 36×36px
+      borderRadius  : 18px
+      background    : LinearGradient #1E3A8A → #2563EB
+      marginHorizontal: 8px
+      shadow        : small shadow
+      content       : icon "account" (MaterialCommunityIcons), size 20, color #FFFFFF
+
+  ── AI / BOT MESSAGE (left-aligned) ──────────────────────────────────────────
+  Row justification: flex-start  (row pushes to left)
+
+    [AI AVATAR] — appears to the left of bubble
+      shape         : circle
+      size          : 36×36px
+      borderRadius  : 18px
+      background    : LinearGradient #1E3A8A → #2563EB
+      marginHorizontal: 8px
+      shadow        : small shadow
+      content       : icon "robot" (MaterialCommunityIcons), size 20, color #FFFFFF
+
+    [BUBBLE]
+      background    : #FFFFFF (solid white)
+      maxWidth      : 75% of screen width
+      padding       : 14px all sides
+      borderRadius  : 18px
+      borderBottomLeftRadius: 4px  (sharp corner near avatar)
+      shadow        : small shadow
+
+      [MESSAGE TEXT]
+        font        : 15sp, regular
+        color       : #334155
+        lineHeight  : 22
+
+      [LAW REFERENCE CHIP] — optional, shown only when a law reference exists
+        Layout        : horizontal row, vertically centered
+        background    : rgba(30, 58, 138, 0.08)
+        borderRadius  : 10px
+        padding       : 10px
+        marginTop     : 10px
+        border        : 1px solid rgba(30, 58, 138, 0.15)
+
+        [LEFT ICON]
+          icon        : "file-document-outline" (MaterialCommunityIcons)
+          size        : 16px
+          color       : #1E3A8A
+
+        [REFERENCE TEXT]
+          flex        : 1
+          marginLeft  : 8px
+          font        : 13sp, medium weight
+          color       : #1E3A8A
+          example     : "Land Act, 2021, Section 23 - Land ownership rights"
+
+        [RIGHT CHEVRON ICON]
+          icon        : "chevron-right" (MaterialCommunityIcons)
+          size        : 14px
+          color       : #1E3A8A
+          marginLeft  : 4px
+
+        Tap behavior  : show alert/dialog with full reference text
+
+      [TIMESTAMP]  (below reference chip or message)
+        font        : 12sp
+        color       : rgba(100, 116, 139, 0.8)
+        marginTop   : 6px
+        align       : right (self: flex-end)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. LOADING INDICATOR (AI is typing)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Position      : absolute, bottom: 16px, left: 16px
+  Container     :
+    background  : #FFFFFF
+    borderRadius: 20px
+    padding     : 10px
+    shadow      : small shadow
+
+  Content       : CircularProgressIndicator (ActivityIndicator)
+    size        : small
+    color       : #1E3A8A (primary)
+
+  Visibility    : shown only while AI is generating a response
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. CHAT INPUT AREA
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Outer container:
+    background    : #FFFFFF
+    padding       : 12px all sides
+    borderTop     : 1px solid #E2E8F0
+
+  ── QUICK SUGGESTION CHIPS ROW (optional, shown on first load) ───────────────
+  Layout          : horizontal ScrollView (no scrollbar shown)
+  marginBottom    : 10px
+  paddingHorizontal: 4px (content padding)
+  Hidden when     : keyboard appears OR user sends first message
+
+  [EACH CHIP]
+    background    : rgba(30, 58, 138, 0.08)
+    borderRadius  : 16px
+    paddingHorizontal: 12px
+    paddingVertical: 8px
+    marginRight   : 8px
+    maxWidth      : 200px
+    border        : 1px solid rgba(30, 58, 138, 0.15)
+
+    [CHIP TEXT]
+      font        : 14sp, medium weight
+      color       : #1E3A8A
+      maxLines    : 1 (ellipsis overflow)
+      example texts per category:
+        property   → "What documents do I need for land registration?"
+                     "How to resolve property boundary disputes?"
+        family     → "What are the divorce procedures in Nepal?"
+                     "How does child custody work in Nepal?"
+        criminal   → "What are my rights if arrested?"
+                     "How does self-defense law work in Nepal?"
+        employment → "What compensation am I entitled to if wrongfully terminated?"
+                     "What are the working hour regulations?"
+        business   → "How to register a company in Nepal?"
+                     "What taxes apply to small businesses?"
+        civil      → "How to file a civil lawsuit?"
+                     "What are contract breach remedies?"
+
+  ── INPUT ROW ────────────────────────────────────────────────────────────────
+  Layout          : horizontal row, vertically centered
+  Container shape : pill / stadium
+    borderRadius  : 24px
+    paddingLeft   : 12px
+    paddingRight  : 6px
+    paddingVertical: 6px
+    shadow        : small shadow
+    background (idle)    : #F1F5F9
+    background (focused) : #F8FAFC
+    border (idle)        : 1px solid #E2E8F0
+    border (focused)     : 1px solid #1E3A8A
+    Animation     : border color and background animate on focus/blur (200ms)
+
+  [LEFT ICON]
+    icon          : "text-box-outline" (MaterialCommunityIcons)
+    size          : 22px
+    color         : #64748B
+    marginRight   : 8px
+
+  [TEXT INPUT FIELD]
+    flex          : 1
+    font          : 16sp
+    color         : #334155
+    placeholder   : "Ask about {category} law..."
+    placeholderColor: #94A3B8
+    multiline     : true
+    maxLength     : 500 characters
+    maxHeight     : 120px (grows up to 3-4 lines then scrolls)
+    paddingVertical: 8px
+    background    : transparent
+
+  [SEND BUTTON]
+    shape         : circle
+    size          : 40×40px
+    borderRadius  : 20px
+    marginLeft    : 8px
+    shadow        : small shadow
+
+    Active state  :
+      background  : #1E3A8A (primary)
+      icon        : "send" (MaterialCommunityIcons), size 20, color #FFFFFF
+
+    Disabled state (empty input OR loading):
+      background  : #94A3B8
+      content     : CircularProgressIndicator (small, white) when loading
+                    "send" icon (grayed) when just empty
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. FLOATING SAVE BUTTON
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Position      : absolute
+    bottom      : 80px
+    right       : 16px
+  Visibility    : only shown when message count > 1
+  Shadow        : medium shadow
+
+  Shape         : circle, 56×56px, borderRadius 28px
+  Background    : LinearGradient #1E3A8A → #2563EB (primary gradient)
+  Icon          : "bookmark-outline" (MaterialCommunityIcons)
+    size        : 24px
+    color       : #FFFFFF
+  Tap behavior  : show alert "Consultation Saved"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+10. ANIMATIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Screen entry fade-in:
+    Target      : entire message area
+    Type        : opacity 0 → 1
+    Duration    : 500ms
+    Trigger     : on screen mount
+
+  Header shake (off-topic alert):
+    Target      : entire chat header
+    Type        : translateX sequence
+      steps     : -10 → 10 → -10 → 10 → -5 → 5 → 0
+      each step : 100ms
+    Trigger     : when user sends off-topic message (locked mode)
+
+  Input border focus animation:
+    Target      : input row container border color + background
+    Type        : color interpolation
+      idle      : border #E2E8F0, bg #F1F5F9
+      focused   : border #1E3A8A, bg #F8FAFC
+    Duration    : 200ms
+    Trigger     : TextField focus / blur event
+
+  Welcome message delay:
+    The first AI welcome message appears 500ms after screen mount
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+11. BEHAVIOR / INTERACTION NOTES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Auto-scroll     : list scrolls to bottom every time a new message is added
+                    (100ms delay to let layout settle)
+
+  Welcome message : shown 500ms after screen loads
+    text format   : "Welcome to Nepal Legal Adviser. I'm your AI legal
+                     assistant for {Category} Law. How can I help you today?"
+
+  Category lock   : when locked (default), off-topic messages trigger
+                    header shake + alert dialog
+                    Lock toggle button in header controls this
+
+  AI response delay: 1500ms simulated response time after user sends message
+                     Loading indicator shown during this period
+
+  Law reference   : AI responses include an optional tappable law reference chip
+                    Tap shows an alert with the citation text
+
+  Save button     : tapping shows alert "Consultation Saved"
+                    Only visible after at least 2 messages exist
+
+  Suggestion chips: hidden once keyboard appears or first message is sent
+                    Tapping a chip sends it directly as a message
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+12. FLUTTER IMPLEMENTATION HINTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Screen widget    : Scaffold with resizeToAvoidBottomInset: true
+  Header           : use PreferredSize or a Column child inside Scaffold body
+  Message list     : ListView.builder, controller.animateTo at bottom
+  Gradient bubble  : Container > DecoratedBox with BoxDecoration gradient
+  Avatar circle    : CircleAvatar with BoxDecoration gradient (use Container)
+  Input pill shape : InputDecoration with OutlineInputBorder, borderRadius 24
+  Animated border  : AnimatedContainer or AnimationController + ColorTween
+  Floating button  : Stack with Positioned widget, bottom: 80, right: 16
+  Loading spinner  : CircularProgressIndicator, size via SizedBox(24×24)
+  Suggestion chips : SingleChildScrollView (scrollDirection: Axis.horizontal)
+                     with Row of GestureDetector-wrapped Containers
+  Linear gradient  : LinearGradient(colors: [Color(0xFF1E3A8A), Color(0xFF2563EB)])
+  Shadow           : BoxShadow(color: Colors.black26, blurRadius: 3.84,
+                               offset: Offset(0, 2))
+  Font             : Use 'Inter' from Google Fonts package for exact match
+
+================================================================================
+  END OF SPECIFICATION
+================================================================================
