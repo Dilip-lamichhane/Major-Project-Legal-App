@@ -1,33 +1,12 @@
-import React from "react";
-import { View, Text, SafeAreaView, StyleSheet } from "react-native";
-import { Stack, Redirect } from "expo-router";
-import CategoryList from "../components/categories/CategoryList";
-import SettingsButton from "../components/ui/SettingsButton";
-import { COLORS } from "../utils/theme";
+import { Redirect } from 'expo-router';
+import { useAuth } from '@clerk/clerk-expo';
 
-// Default export must be a React component
-export default function HomeScreen() {
-  // Redirect to the (tabs) route since that's our main interface
-  return <Redirect href="/(tabs)" />;
+// AuthGuard in _layout.tsx handles all routing after sign-in/sign-out.
+// This file just provides the initial redirect from the index route.
+export default function Index() {
+  const { isSignedIn, isLoaded } = useAuth();
+
+  if (!isLoaded) return null;
+
+  return <Redirect href={isSignedIn ? '/(tabs)' : '/(auth)/landing'} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.white,
-  },
-  header: {
-    padding: 16,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#1E3A8A',
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#64748B',
-    marginTop: 4,
-    marginBottom: 16,
-  },
-}); 

@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { COLORS, SHADOWS } from '../../utils/theme';
+import { useTheme } from '../../utils/ThemeContext';
 
 interface ChatInputProps {
   onSendMessage: (text: string) => void;
@@ -54,6 +55,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   categoryId,
   onOffTopic,
 }) => {
+  const { colors } = useTheme();
   const [message, setMessage] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(true);
@@ -115,17 +117,17 @@ const ChatInput: React.FC<ChatInputProps> = ({
   const inputContainerStyle = {
     borderColor: focusAnim.interpolate({
       inputRange: [0, 1],
-      outputRange: ['#E2E8F0', COLORS.primary]
+      outputRange: [colors.border, COLORS.primary]
     }),
     borderWidth: 1,
     backgroundColor: focusAnim.interpolate({
       inputRange: [0, 1],
-      outputRange: ['#F1F5F9', '#F8FAFC']
+      outputRange: [colors.surface2, colors.surface]
     })
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.surface, borderTopColor: colors.border }]}>
       {showSuggestions && SUGGESTIONS[categoryId] && (
         <ScrollView 
           horizontal 
@@ -158,16 +160,16 @@ const ChatInput: React.FC<ChatInputProps> = ({
         
         <TextInput
           ref={inputRef}
-          style={styles.input}
+          style={[styles.input, { color: colors.text }]}
           placeholder={`Ask about ${categoryId} law...`}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={colors.placeholder}
           value={message}
           onChangeText={setMessage}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           multiline
+          blurOnSubmit={false}
           maxLength={500}
-          onSubmitEditing={handleSend}
         />
         
         <TouchableOpacity
@@ -193,8 +195,6 @@ const styles = StyleSheet.create({
   container: {
     padding: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
-    backgroundColor: COLORS.white,
   },
   suggestionsContainer: {
     marginBottom: 10,
@@ -220,7 +220,6 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
     borderRadius: 24,
     paddingLeft: 12,
     paddingRight: 6,
@@ -233,7 +232,6 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#334155',
     paddingVertical: 8,
     maxHeight: 120,
   },

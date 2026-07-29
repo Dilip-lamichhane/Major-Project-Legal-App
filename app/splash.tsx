@@ -11,9 +11,7 @@ SplashScreen.preventAutoHideAsync().catch((error) => {
 export default function SplashScreenApp() {
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
   const scaleAnim = React.useRef(new Animated.Value(0.9)).current;
-
   useEffect(() => {
-    // Start animations immediately
     const startAnimation = () => {
       Animated.parallel([
         Animated.timing(fadeAnim, {
@@ -32,15 +30,13 @@ export default function SplashScreenApp() {
 
     startAnimation();
 
-    // Navigate to the main app after 2.5 seconds
+    // After animation, navigate to index — AuthGuard in _layout will take it
+    // from there based on the current auth state.
     const timer = setTimeout(() => {
-      // Try to hide the splash screen
       SplashScreen.hideAsync().catch((error) => {
         console.warn('Error hiding splash screen:', error);
       });
-      
-      // Navigate to tabs
-      router.replace('/(tabs)');
+      router.replace('/');
     }, 2500);
 
     return () => clearTimeout(timer);
@@ -59,8 +55,8 @@ export default function SplashScreenApp() {
       >
         <View style={styles.logoContainer}>
           <View style={styles.iconContainer}>
-            <Image 
-              source={require('../assets/images/icon.png')} 
+            <Image
+              source={require('../assets/images/icon.png')}
               style={styles.logo}
               resizeMode="contain"
             />
@@ -129,4 +125,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#94A3B8',
   },
-}); 
+});

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Linking } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, SHADOWS, GRADIENTS } from '../../utils/theme';
+import { useTheme } from '../../utils/ThemeContext';
 
 interface ChatMessageProps {
   message: string;
@@ -17,6 +18,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   timestamp,
   lawReference,
 }) => {
+  const { colors } = useTheme();
   const handleReferencePress = () => {
     // In a real app, you might open a detail view of the law reference
     if (lawReference) {
@@ -52,8 +54,8 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
           <Text style={styles.userTimestamp}>{timestamp}</Text>
         </LinearGradient>
       ) : (
-        <View style={[styles.messageContainer, styles.aiMessage]}>
-          <Text style={[styles.messageText, styles.aiMessageText]}>
+        <View style={[styles.messageContainer, styles.aiMessage, { backgroundColor: colors.surface }]}>
+          <Text style={[styles.messageText, { color: colors.text }]}>
             {message}
           </Text>
           
@@ -78,7 +80,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
             </TouchableOpacity>
           )}
           
-          <Text style={styles.timestamp}>{timestamp}</Text>
+          <Text style={[styles.timestamp, { color: colors.textMuted }]}>{timestamp}</Text>
         </View>
       )}
       
@@ -129,7 +131,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   aiMessage: {
-    backgroundColor: COLORS.white,
     borderBottomLeftRadius: 4,
   },
   messageText: {
@@ -140,12 +141,9 @@ const styles = StyleSheet.create({
     color: COLORS.white,
     fontWeight: '500',
   },
-  aiMessageText: {
-    color: '#334155',
-  },
+  aiMessageText: {},
   timestamp: {
     fontSize: 12,
-    color: 'rgba(100, 116, 139, 0.8)',
     marginTop: 6,
     alignSelf: 'flex-end',
   },

@@ -9,12 +9,16 @@ import {
   Modal,
   Animated,
   Pressable,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useUser, useAuth } from '@clerk/clerk-expo';
 import { COLORS, SHADOWS, GRADIENTS } from '../../utils/theme';
+import { useSignOut } from '../../utils/useSignOut';
+import { useTheme } from '../../utils/ThemeContext';
 
 const categories = [
   { id: 'property',   title: 'Property Law',    icon: 'home-city',     description: 'Land rights, property transactions, and ownership disputes' },
@@ -43,9 +47,20 @@ const QUICK_MENU = [
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { user } = useUser();
+  const { isSignedIn } = useAuth();
+  const triggerSignOut = useSignOut();
+  const { colors } = useTheme();
   const [menuVisible, setMenuVisible] = useState(false);
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.92)).current;
+
+  const displayName =
+    (user?.fullName ??
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ')) ||
+    user?.username ||
+    'Guest';
+  const displayEmail = user?.primaryEmailAddress?.emailAddress ?? '';
 
   const openMenu = () => {
     setMenuVisible(true);
@@ -68,48 +83,64 @@ export default function HomeScreen() {
     setTimeout(() => router.push(route as any), 150);
   };
 
+  const handleSignOut = () => {
+    closeMenu();
+    triggerSignOut();
+  };
+
   const handleCategoryPress = (categoryId: string) => {
     router.push(`/(chat)/${categoryId}`);
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.bg }]}>
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
 
         {/* ── Header ── */}
         <View style={styles.header}>
           <View style={styles.headerContent}>
-            <Text style={styles.greeting}>Hello,</Text>
-            <Text style={styles.title}>Welcome to Nepal Legal Adviser</Text>
+            <Text style={[styles.greeting, { color: colors.textSecond }]}>Hello{isSignedIn ? `, ${displayName.split(' ')[0]}` : ''}!</Text>
+            <Text style={[styles.title, { color: colors.text }]}>Welcome to Nepal Legal Adviser</Text>
           </View>
 
           {/* Profile button — opens quick-access dropdown */}
           <TouchableOpacity style={styles.profileButton} onPress={openMenu} activeOpacity={0.8}>
-            <LinearGradient colors={GRADIENTS.primary} style={styles.profileGradient}>
-              <MaterialCommunityIcons name="account" size={22} color={COLORS.white} />
-            </LinearGradient>
-            <View style={styles.profileOnlineDot} />
+            {user?.imageUrl ? (
+              <Image
+                source={{ uri: user.imageUrl }}
+                style={styles.profileAvatar}
+              />
+            ) : (
+              <LinearGradient colors={GRADIENTS.primary} style={styles.profileGradient}>
+                <MaterialCommunityIcons
+                  name={isSignedIn ? 'account' : 'account-outline'}
+                  size={22}
+                  color={COLORS.white}
+                />
+              </LinearGradient>
+            )}
+            {isSignedIn && <View style={styles.profileOnlineDot} />}
           </TouchableOpacity>
         </View>
 
         {/* ── Search Bar ── */}
-        <View style={styles.searchContainer}>
-          <MaterialCommunityIcons name="magnify" size={24} color="#94A3B8" />
+        <View style={[styles.searchContainer, { backgroundColor: colors.searchBg }]}>
+          <MaterialCommunityIcons name="magnify" size={24} color={colors.textMuted} />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: colors.text }]}
             placeholder="Search legal topics..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={colors.placeholder}
           />
         </View>
 
         {/* ── Featured Consultations ── */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Popular Topics</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Popular Topics</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.featuredScrollView}>
             {featuredConsultations.map((item) => (
               <TouchableOpacity
                 key={item.id}
-                style={styles.featuredCard}
+                style={[styles.featuredCard, { backgroundColor: colors.surface }]}
                 onPress={() => handleCategoryPress(item.category)}
               >
                 <MaterialCommunityIcons
@@ -119,10 +150,10 @@ export default function HomeScreen() {
                   style={styles.featuredIcon}
                 />
                 <View style={styles.featuredContent}>
-                  <Text style={styles.featuredTitle}>{item.title}</Text>
+                  <Text style={[styles.featuredTitle, { color: colors.text }]}>{item.title}</Text>
                   <View style={styles.featuredMeta}>
-                    <MaterialCommunityIcons name="eye" size={14} color="#94A3B8" />
-                    <Text style={styles.featuredViews}>{item.views} views</Text>
+                    <MaterialCommunityIcons name="eye" size={14} color={colors.textMuted} />
+                    <Text style={[styles.featuredViews, { color: colors.textMuted }]}>{item.views} views</Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -132,19 +163,19 @@ export default function HomeScreen() {
 
         {/* ── Categories Grid ── */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Legal Categories</Text>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Legal Categories</Text>
           <View style={styles.grid}>
             {categories.map((category) => (
               <TouchableOpacity
                 key={category.id}
-                style={styles.categoryCard}
+                style={[styles.categoryCard, { backgroundColor: colors.surface }]}
                 onPress={() => handleCategoryPress(category.id)}
               >
                 <View style={styles.iconContainer}>
                   <MaterialCommunityIcons name={category.icon as any} size={28} color={COLORS.white} />
                 </View>
-                <Text style={styles.categoryTitle}>{category.title}</Text>
-                <Text style={styles.categoryDescription} numberOfLines={2}>
+                <Text style={[styles.categoryTitle, { color: colors.text }]}>{category.title}</Text>
+                <Text style={[styles.categoryDescription, { color: colors.textSecond }]} numberOfLines={2}>
                   {category.description}
                 </Text>
               </TouchableOpacity>
@@ -184,19 +215,56 @@ export default function HomeScreen() {
         <Animated.View
           style={[
             styles.dropdownCard,
-            { opacity: fadeAnim, transform: [{ scale: scaleAnim }] },
+            { opacity: fadeAnim, transform: [{ scale: scaleAnim }], backgroundColor: colors.surface },
           ]}
         >
           {/* User summary at top of dropdown */}
           <LinearGradient colors={GRADIENTS.primary} style={styles.dropdownHeader}>
             <View style={styles.dropdownAvatar}>
-              <MaterialCommunityIcons name="account" size={30} color={COLORS.primary} />
+              {user?.imageUrl ? (
+                <Image
+                  source={{ uri: user.imageUrl }}
+                  style={{ width: 46, height: 46, borderRadius: 23 }}
+                />
+              ) : (
+                <MaterialCommunityIcons
+                  name={isSignedIn ? 'account' : 'account-outline'}
+                  size={30}
+                  color={COLORS.primary}
+                />
+              )}
             </View>
             <View style={styles.dropdownUserInfo}>
-              <Text style={styles.dropdownName}>John Doe</Text>
-              <Text style={styles.dropdownEmail}>john.doe@example.com</Text>
+              <Text style={styles.dropdownName}>
+                {isSignedIn ? displayName : 'Welcome, Guest'}
+              </Text>
+              <Text style={styles.dropdownEmail}>
+                {isSignedIn ? displayEmail : 'Sign in to access all features'}
+              </Text>
             </View>
           </LinearGradient>
+
+          {/* Sign in prompt when not authenticated */}
+          {!isSignedIn && (
+            <View style={styles.signInPrompt}>
+              <TouchableOpacity
+                style={styles.signInBtn}
+                onPress={() => { closeMenu(); setTimeout(() => router.push('/(auth)/sign-in'), 150); }}
+                activeOpacity={0.85}
+              >
+                <MaterialCommunityIcons name="login" size={16} color={COLORS.white} />
+                <Text style={styles.signInBtnText}>Sign In</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.signUpBtn}
+                onPress={() => { closeMenu(); setTimeout(() => router.push('/(auth)/sign-up'), 150); }}
+                activeOpacity={0.85}
+              >
+                <MaterialCommunityIcons name="account-plus" size={16} color={COLORS.primary} />
+                <Text style={styles.signUpBtnText}>Create Account</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           {/* Menu items */}
           <View style={styles.dropdownMenu}>
@@ -222,6 +290,7 @@ export default function HomeScreen() {
                   </View>
                   <Text style={[
                     styles.dropdownItemLabel,
+                    { color: colors.text },
                     item.highlight && styles.dropdownItemLabelHighlight,
                   ]}>
                     {item.label}
@@ -229,21 +298,23 @@ export default function HomeScreen() {
                   <MaterialCommunityIcons
                     name="chevron-right"
                     size={16}
-                    color={item.highlight ? COLORS.primary : '#CBD5E1'}
+                    color={item.highlight ? COLORS.primary : colors.textMuted}
                   />
                 </TouchableOpacity>
                 {index < QUICK_MENU.length - 1 && (
-                  <View style={styles.dropdownDivider} />
+                  <View style={[styles.dropdownDivider, { backgroundColor: colors.divider }]} />
                 )}
               </React.Fragment>
             ))}
           </View>
 
-          {/* Sign out row */}
-          <TouchableOpacity style={styles.dropdownSignOut} onPress={closeMenu}>
-            <MaterialCommunityIcons name="logout" size={16} color="#DC2626" />
-            <Text style={styles.dropdownSignOutText}>Sign Out</Text>
-          </TouchableOpacity>
+          {/* Sign out row — only when signed in */}
+          {isSignedIn && (
+            <TouchableOpacity style={styles.dropdownSignOut} onPress={handleSignOut}>
+              <MaterialCommunityIcons name="logout" size={16} color="#DC2626" />
+              <Text style={styles.dropdownSignOutText}>Sign Out</Text>
+            </TouchableOpacity>
+          )}
         </Animated.View>
       </Modal>
     </SafeAreaView>
@@ -251,7 +322,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.white },
+  container: { flex: 1 },
   scrollView: { flex: 1 },
 
   // Header
@@ -264,8 +335,8 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   headerContent: { flex: 1 },
-  greeting:  { fontSize: 16, color: '#64748B' },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#1E293B' },
+  greeting:  { fontSize: 16 },
+  title: { fontSize: 24, fontWeight: 'bold' },
 
   // Profile button
   profileButton: { marginLeft: 12, position: 'relative' },
@@ -273,41 +344,78 @@ const styles = StyleSheet.create({
     width: 44, height: 44, borderRadius: 22,
     justifyContent: 'center', alignItems: 'center',
   },
+  profileAvatar: {
+    width: 44, height: 44, borderRadius: 22,
+  },
   profileOnlineDot: {
     position: 'absolute', bottom: 1, right: 1,
     width: 12, height: 12, borderRadius: 6,
     backgroundColor: '#22C55E',
-    borderWidth: 2, borderColor: COLORS.white,
+    borderWidth: 2, borderColor: 'transparent',
   },
+
+  // Sign-in prompt inside dropdown
+  signInPrompt: {
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
+  },
+  signInBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.primary,
+    borderRadius: 10,
+    paddingVertical: 9,
+    gap: 6,
+  },
+  signInBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.white },
+  signUpBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EFF6FF',
+    borderRadius: 10,
+    paddingVertical: 9,
+    borderWidth: 1.5,
+    borderColor: COLORS.primary,
+    gap: 6,
+  },
+  signUpBtnText: { fontSize: 13, fontWeight: '700', color: COLORS.primary },
 
   // Search
   searchContainer: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#F1F5F9', borderRadius: 12,
+    borderRadius: 12,
     marginHorizontal: 16, marginVertical: 16,
     paddingHorizontal: 16, paddingVertical: 12,
   },
-  searchInput: { flex: 1, fontSize: 16, color: '#334155', marginLeft: 8, padding: 0 },
+  searchInput: { flex: 1, fontSize: 16, marginLeft: 8, padding: 0 },
 
   // Sections
   section: { paddingHorizontal: 16, marginBottom: 24 },
-  sectionTitle: { fontSize: 20, fontWeight: 'bold', color: '#1E293B', marginBottom: 16 },
+  sectionTitle: { fontSize: 20, fontWeight: 'bold', marginBottom: 16 },
   featuredScrollView: { flexGrow: 0 },
   featuredCard: {
-    flexDirection: 'row', backgroundColor: '#F8FAFC',
+    flexDirection: 'row',
     padding: 16, borderRadius: 12, marginRight: 12, width: 280,
     ...SHADOWS.small,
   },
   featuredIcon: { marginRight: 12 },
   featuredContent: { flex: 1 },
-  featuredTitle: { fontSize: 16, fontWeight: '600', color: '#1E293B', marginBottom: 8 },
+  featuredTitle: { fontSize: 16, fontWeight: '600', marginBottom: 8 },
   featuredMeta: { flexDirection: 'row', alignItems: 'center' },
-  featuredViews: { fontSize: 14, color: '#94A3B8', marginLeft: 4 },
+  featuredViews: { fontSize: 14, marginLeft: 4 },
 
   // Grid
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   categoryCard: {
-    width: '48%', backgroundColor: '#F8FAFC',
+    width: '48%',
     borderRadius: 12, padding: 16, marginBottom: 16,
     ...SHADOWS.small,
   },
@@ -316,8 +424,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     justifyContent: 'center', alignItems: 'center', marginBottom: 12,
   },
-  categoryTitle: { fontSize: 16, fontWeight: '600', color: '#1E293B', marginBottom: 8 },
-  categoryDescription: { fontSize: 14, color: '#64748B', lineHeight: 18 },
+  categoryTitle: { fontSize: 16, fontWeight: '600', marginBottom: 8 },
+  categoryDescription: { fontSize: 14, lineHeight: 18 },
 
   // Help banner
   helpBanner: {
@@ -343,14 +451,12 @@ const styles = StyleSheet.create({
   },
   dropdownCard: {
     position: 'absolute',
-    top: 70,           // just below the header profile button
+    top: 70,
     right: 16,
     width: 272,
-    backgroundColor: COLORS.white,
     borderRadius: 16,
     overflow: 'hidden',
     ...SHADOWS.medium,
-    // transform-origin is top-right (achieved via scale from 0.92→1)
   },
 
   // Dropdown header
@@ -389,7 +495,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
   },
   dropdownItemLabel: {
-    flex: 1, fontSize: 14, fontWeight: '500', color: '#1E293B',
+    flex: 1, fontSize: 14, fontWeight: '500',
   },
   dropdownItemLabelHighlight: {
     color: COLORS.primary, fontWeight: '700',
